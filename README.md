@@ -1,5 +1,9 @@
 # hl-recorder
 
+[![CI](https://github.com/NicolasBohn/hl-recorder/actions/workflows/ci.yml/badge.svg)](https://github.com/NicolasBohn/hl-recorder/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-3776AB)
+![License](https://img.shields.io/badge/license-MIT-green)
+
 A minimal, robust real-time market-data recorder for [Hyperliquid](https://hyperliquid.xyz)
 perpetuals - core markets (`BTC`, `ETH`, ...) and HIP-3 builder-deployed markets (`xyz:AAPL`, ...).
 
