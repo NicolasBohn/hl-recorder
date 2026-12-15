@@ -33,6 +33,8 @@ class Config:
     ping_interval: float = 30.0
     stale_after: float = 60.0
     duration: float | None = None
+    dedupe_trades: bool = True
+    dedupe_window: int = 200_000
 
     def __post_init__(self) -> None:
         self.out = Path(self.out)
@@ -46,6 +48,8 @@ class Config:
             raise ConfigError(f"unknown channels {sorted(unknown)}; valid: {list(CHANNELS)}")
         if not 1 <= self.subscriptions_per_connection <= MAX_SUBSCRIPTIONS_PER_IP:
             raise ConfigError("subscriptions_per_connection must be in 1..1000")
+        if self.dedupe_window < 1:
+            raise ConfigError("dedupe_window must be >= 1")
         if self.ping_interval >= self.stale_after:
             raise ConfigError("ping_interval must be shorter than stale_after")
         groups = connection_groups(self)

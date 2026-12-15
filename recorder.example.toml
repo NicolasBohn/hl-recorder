@@ -9,3 +9,5 @@ compression = "zstd"
 subscriptions_per_connection = 100 # spread larger coin lists over several connections
 ping_interval = 30                 # app-level {"method": "ping"}; server drops idle clients after 60 s
 stale_after = 60                   # reconnect if nothing (not even a pong) arrives for this long
+dedupe_trades = true              # drop trades replayed by the feed after a (re)subscribe
+dedupe_window = 200000            # remember this many recent (coin, tid) keys
