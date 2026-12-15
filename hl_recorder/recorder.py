@@ -6,6 +6,7 @@ import asyncio
 import contextlib
 import logging
 import time
+from collections import OrderedDict
 from typing import Any
 
 from .config import MAX_NEW_CONNECTIONS_PER_MINUTE, Config, connection_groups
@@ -22,6 +23,8 @@ class Recorder:
         self.sink = ParquetSink(cfg.out, cfg.flush_rows, cfg.compression)
         self.gaps = GapLog(cfg.out / "gaps.jsonl")
         self.parse_errors = 0
+        self.duplicates = 0
+        self._seen_trades: OrderedDict[tuple[str, int], None] = OrderedDict()
         gate = RateGate(MAX_NEW_CONNECTIONS_PER_MINUTE)
         self.connections = [
             Connection(
@@ -45,8 +48,27 @@ class Recorder:
             self.parse_errors += 1
             log.error("unparseable %s message: %r", msg.get("channel"), exc)
             return
-        if parsed is not None:
-            self.sink.add(*parsed)
+        if parsed is None:
+            return
+        channel, rows = parsed
+        if channel == "trades" and self.cfg.dedupe_trades:
+            rows = self._drop_seen_trades(rows)
+        if rows:
+            self.sink.add(channel, rows)
+
+    def _drop_seen_trades(self, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Drop trades already recorded; the feed replays recent trades on every (re)subscribe."""
+        fresh = []
+        for row in rows:
+            key = (row["coin"], row["tid"])
+            if key in self._seen_trades:
+                self.duplicates += 1
+                continue
+            self._seen_trades[key] = None
+            fresh.append(row)
+        while len(self._seen_trades) > self.cfg.dedupe_window:
+            self._seen_trades.popitem(last=False)
+        return fresh
 
     async def run(self, stop: asyncio.Event) -> None:
         """Record until ``stop`` is set (or ``cfg.duration`` elapses), then flush and close."""
@@ -75,4 +97,8 @@ class Recorder:
                 task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
             self.sink.close()
-            log.info("stopped; rows written: %s", dict(self.sink.rows_written))
+            log.info(
+                "stopped; rows written: %s; duplicate trades dropped: %d",
+                dict(self.sink.rows_written),
+                self.duplicates,
+            )

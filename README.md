@@ -128,8 +128,9 @@ Feed behaviour worth knowing:
 
 - `l2Book` is a snapshot feed; the server decides the cadence (at most one push per block and
   0.5 s, often much less frequent). Use `bbo` for top-of-book at full update rate.
-- Right after (re)subscribing, `trades` replays a batch of recent trades, so the same trade can
-  appear twice around a reconnect. Deduplicate on `(coin, exch_ts_ms, tid)`.
+- Right after (re)subscribing, `trades` replays a batch of recent trades. The recorder drops
+  these duplicates by `(coin, tid)` (`dedupe_trades`, on by default, remembering the last
+  `dedupe_window` trades). Across restarts of the process, deduplicate on `(coin, tid)` when reading.
 - `activeAssetCtx` has no exchange timestamp; use `recv_ts_ns`.
 - Coin names are case-sensitive (`kPEPE`, `xyz:AAPL`). A coin that is delisted while the
   recorder runs will make its connection fail on every resubscribe; this shows up as
