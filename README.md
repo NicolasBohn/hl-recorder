@@ -136,6 +136,15 @@ Feed behaviour worth knowing:
   recorder runs will make its connection fail on every resubscribe; this shows up as
   growing entries in `gaps.jsonl` (backoff caps retries at one per minute).
 
+## Examples
+
+[`examples/summarize.py`](examples/summarize.py) prints the quoted spread (bps) per coin from
+`bbo` and trade count, notional volume and buyer-aggressor share from `trades`:
+
+```bash
+python examples/summarize.py data/
+```
+
 ## Development
 
 ```bash
