@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hl-recorder"
+version = "0.1.0"
+description = "Minimal, robust real-time market-data recorder for Hyperliquid perpetuals (core and HIP-3) to Parquet"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Nicolas Bohn" }]
+requires-python = ">=3.11"
+dependencies = ["websockets>=13", "pyarrow>=14"]
+keywords = ["hyperliquid", "websocket", "market-data", "parquet", "orderbook"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+hl-recorder = "hl_recorder.cli:main"
+hl-recorder-inspect = "hl_recorder.inspect:main"
+
+[tool.setuptools]
+packages = ["hl_recorder"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
