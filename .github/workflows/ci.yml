@@ -18,4 +18,5 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: ruff format --check .
+      - run: mypy hl_recorder
       - run: pytest -q
